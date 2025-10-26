@@ -1,0 +1,189 @@
+{
+  "info": {
+    "name": "Blood Bank Management System API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Donors",
+      "item": [
+        {
+          "name": "Register Donor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{token}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"donorId\": \"DONOR_TEST_001\",\n  \"name\": \"Test Donor\",\n  \"age\": 30,\n  \"gender\": \"Male\",\n  \"bloodGroup\": \"A+\",\n  \"contact\": {\n    \"phone\": \"+1234567890\",\n    \"email\": \"test@example.com\"\n  },\n  \"address\": {\n    \"city\": \"Test City\"\n  },\n  \"availability\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/donors",
+              "host": ["{{baseUrl"]],
+              "path": ["api", "donors"]
+            }
+          }
+        },
+        {
+          "name": "Get All Donors",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/donors?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "donors"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "limit", "value": "10"}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Donations",
+      "item": [
+        {
+          "name": "Create Donation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{token}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"donationId\": \"DONATION_TEST_001\",\n  \"donorId\": \"DONOR_TEST_001\",\n  \"bloodType\": \"A+\",\n  \"units\": 1,\n  \"donationDate\": \"2024-01-15\",\n  \"expiryDate\": \"2024-02-26\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/donations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "donations"]
+            }
+          }
+        },
+        {
+          "name": "Get Donations by Donor",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/donations/donor/DONOR_TEST_001",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "donations", "donor", "DONOR_TEST_001"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Requests",
+      "item": [
+        {
+          "name": "Create Blood Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{hospital_token}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"REQ_TEST_001\",\n  \"hospitalId\": \"HOSP_001\",\n  \"hospitalName\": \"Test Hospital\",\n  \"patientDetails\": {\n    \"patientName\": \"John Patient\",\n    \"age\": 45,\n    \"gender\": \"Male\",\n    \"bloodGroup\": \"A+\"\n  },\n  \"bloodRequirements\": {\n    \"bloodType\": \"A+\",\n    \"unitsRequested\": 2,\n    \"requiredBy\": \"2024-01-20\"\n  },\n  \"priority\": \"High\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/requests",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "requests"]
+            }
+          }
+        },
+        {
+          "name": "Approve Request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{admin_token}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approvalNotes\": \"Approved\",\n  \"priority\": 8\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/REQ_TEST_001/approve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "requests", "REQ_TEST_001", "approve"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blockchain",
+      "item": [
+        {
+          "name": "Verify Transaction",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/tx/abc123def456",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tx", "abc123def456"]
+            }
+          }
+        },
+        {
+          "name": "Get Blockchain Status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/blockchain/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "blockchain", "status"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
+

@@ -1,0 +1,49 @@
+{
+  "name": "blood-bank-network-org2",
+  "version": "1.0.0",
+  "client": {
+    "organization": "Org2",
+    "connection": {
+      "timeout": {
+        "peer": {
+          "endorser": "300"
+        }
+      }
+    }
+  },
+  "organizations": {
+    "Org2": {
+      "mspid": "Org2MSP",
+      "peers": [
+        "peer0.org2.example.com"
+      ],
+      "certificateAuthorities": [
+        "ca.org2.example.com"
+      ]
+    }
+  },
+  "orderers": {
+    "orderer.example.com": {
+      "url": "grpc://localhost:7050"
+    }
+  },
+  "peers": {
+    "peer0.org2.example.com": {
+      "url": "grpc://localhost:9051",
+      "eventUrl": "grpc://localhost:9053"
+    }
+  },
+  "certificateAuthorities": {
+    "ca.org2.example.com": {
+      "url": "http://localhost:8054",
+      "caName": "ca.org2.example.com",
+      "tlsCACerts": {
+        "pem": ["-----BEGIN CERTIFICATE-----\nMIIBkTCB+gIJAMLA7Z...\n-----END CERTIFICATE-----\n"]
+      },
+      "httpOptions": {
+        "verify": false
+      }
+    }
+  }
+}
+

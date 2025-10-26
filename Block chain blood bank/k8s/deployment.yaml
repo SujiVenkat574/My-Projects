@@ -1,0 +1,196 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: blood-bank
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blood-bank-backend
+  namespace: blood-bank
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: blood-bank-backend
+  template:
+    metadata:
+      labels:
+        app: blood-bank-backend
+    spec:
+      containers:
+      - name: backend
+        image: blood-bank-backend:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5000
+        env:
+        - name: MONGODB_URI
+          value: mongodb://blood-bank-mongodb:27017/bloodbank
+        - name: PORT
+          value: "5000"
+        - name: NODE_ENV
+          value: production
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: blood-bank-secrets
+              key: jwt-secret
+        - name: CHANNEL_NAME
+          value: bloodchannel
+        - name: CHAINCODE_NAME
+          value: bloodcc
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blood-bank-mongodb
+  namespace: blood-bank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: blood-bank-mongodb
+  template:
+    metadata:
+      labels:
+        app: blood-bank-mongodb
+    spec:
+      containers:
+      - name: mongodb
+        image: mongo:5.0
+        ports:
+        - containerPort: 27017
+        env:
+        - name: MONGO_INITDB_DATABASE
+          value: bloodbank
+        volumeMounts:
+        - name: mongodb-data
+          mountPath: /data/db
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+      volumes:
+      - name: mongodb-data
+        persistentVolumeClaim:
+          claimName: mongodb-pvc
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blood-bank-frontend
+  namespace: blood-bank
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: blood-bank-frontend
+  template:
+    metadata:
+      labels:
+        app: blood-bank-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: blood-bank-frontend:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 80
+        env:
+        - name: REACT_APP_API_URL
+          value: http://blood-bank-backend-service:5000/api
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blood-bank-backend-service
+  namespace: blood-bank
+spec:
+  selector:
+    app: blood-bank-backend
+  ports:
+  - protocol: TCP
+    port: 5000
+    targetPort: 5000
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blood-bank-mongodb-service
+  namespace: blood-bank
+spec:
+  selector:
+    app: blood-bank-mongodb
+  ports:
+  - protocol: TCP
+    port: 27017
+    targetPort: 27017
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blood-bank-frontend-service
+  namespace: blood-bank
+spec:
+  selector:
+    app: blood-bank-frontend
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+  type: LoadBalancer
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongodb-pvc
+  namespace: blood-bank
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: blood-bank-secrets
+  namespace: blood-bank
+type: Opaque
+stringData:
+  jwt-secret: your-super-secret-jwt-key-change-this
+  mongodb-uri: mongodb://blood-bank-mongodb:27017/bloodbank
+
